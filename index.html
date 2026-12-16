@@ -27,7 +27,8 @@ header{min-height:46px;display:flex;justify-content:space-between;align-items:ce
 #tabs{margin:16px 0 12px}#hint{color:var(--mut);font-size:15px;margin:0 4px 12px;min-height:21px}
 </style>
 <header><h1 id="ttl"></h1><button id="lang"></button></header>
-<nav class="seg" id="tabs"></nav><p id="hint"></p>
+<style>#live{position:sticky;top:env(safe-area-inset-top);z-index:3;display:flex;justify-content:space-between;gap:12px;background:var(--bg3);border-radius:16px;padding:12px 18px;margin:12px 0;font-weight:600}#live.hot{background:#c9211e;color:#fff}#time{font-variant-numeric:tabular-nums}#takes small.bad{color:var(--red)}#takes button{padding:0 8px}#prev:disabled{opacity:.35}</style>
+<div id="live" hidden><span id="liveT" role="status"></span><span id="time"></span></div><nav class="seg" id="tabs"></nav><p id="hint"></p>
 <style>
 #opts{display:grid;gap:10px;margin-bottom:14px}#opts label{display:grid;gap:6px;font-size:15px;color:var(--mut)}#opts .seg{color:var(--ink)}
 #takes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
@@ -67,7 +68,7 @@ svg{width:24px;height:24px;fill:currentColor;display:block}
 .tg[aria-pressed=true]{background:light-dark(#dcebff,#12325a)}
 </style>
 <footer id="bar"><div><input id="seek" type="range" min="0" step="0.05" value="0">
-<div class="row"><button class="tg" id="snd"></button><div class="mid"><button id="prev"><svg viewBox="0 0 24 24"><path d="M16 5v14L6 12z"/></svg></button><button id="play"></button><button id="next"><svg viewBox="0 0 24 24"><path d="M8 5v14l10-7z"/></svg></button></div><button class="tg" id="nam"></button></div></div></footer>
+<div class="row"><button class="tg" id="snd"></button><button class="tg" id="cancel" hidden></button><div class="mid"><button id="prev"><svg viewBox="0 0 24 24"><path d="M16 5v14L6 12z"/></svg></button><button id="play"></button><button id="next"><svg viewBox="0 0 24 24"><path d="M8 5v14l10-7z"/></svg></button></div><button class="tg" id="nam"></button></div></div></footer>
 <script>
 {
 // The function that emails the recordings, and its public key (safe to show).
@@ -80,19 +81,19 @@ const D=[
 const G=[[0.4,1.91],[2.71,3.82],[4.62,6.69],[7.49,10.62],[11.42,12.88],[13.68,14.74],[15.54,16.41],[17.21,18.39],[19.19,20.25],[21.05,21.5],[22.3,23.05],[23.85,24.92],[25.72,26.82],[27.62,29.51],[30.31,32.01],[32.81,33.5],[34.3,35.77],[36.57,38.47],[39.27,40.38],[41.18,42.53],[43.33,44.07],[44.87,45.34],[46.14,46.78],[47.58,48.29],[48.35,49.73],[48.75,49.73],[50.53,52.25]];
 const FULL_END=34.75,N=D.length,$=i=>document.getElementById(i);
 const L={en:{ttl:'Learn the teamim',other:'עברית',tabs:['Play all','One by one','Tap','Record'],
-hint:['Press play and follow the highlight. Tap a taam to jump to it.','Press play to see each taam as it is sung.','Tap any taam to hear it on its own.','Recite all the teamim three times, then send it.'],
-snd:'Sound',nam:'Names',on:'On',off:'Off',play:'Play',pause:'Pause',view:'Show',views:['All together','One at a time'],pace:'Pace',paces:['Slow','As sung','My own'],take:'Take',empty:'Not yet',listen:'Play',stopl:'Stop',again:'Redo',start:'Record',stop:'Stop',nextT:'Next',done:'Finish',
+hint:['Press play and follow the highlight. Tap a taam to jump to it.','Press play to see each taam as it is sung.','Tap any taam to hear it on its own.','Recite all the teamim and press Finish. Do it three times, then send.'],
+snd:'Sound',nam:'Names',on:'On',off:'Off',play:'Play',pause:'Pause',view:'Show',views:['All together','One at a time'],pace:'Pace',paces:['Slow','As sung','My own'],take:'Take',empty:'Not yet',listen:'Play',stopl:'Stop',again:'Redo',start:'Record',recNow:'Recording',saving:'Saving…',asking:'Waiting for the microphone…',ready:'Get ready…',cancel:'Cancel',silent:'No sound! Redo',short:'That take was too short to keep. Try again and press Finish when you are done.',nextT:'Next',done:'Finish',
 who:'Your name',send:'Send my recordings',sending:'Sending…',sent:'Sent! Well done.',fail:'It did not send. Check the internet and try again. Your recordings are still here.',failShare:'It did not send. Press the button again to send it with Mail instead.',needName:'Please write your name first.',shared:'Pick Mail and send it from there.',noshare:'Sending is not set up on this device yet.',
 mic:'The microphone is not available. Allow it for this site in your browser settings, then try again.',micOther:'The microphone did not start. Close other apps that use it, reload the page and try again.',load:'The audio did not load. Check the internet and reload the page.',along:'Sound is on, so the audio plays along while you record. Use headphones, or turn Sound off.',prev:'Previous',next:'Next',seek:'Position'},
 he:{ttl:'לומדים טעמים',other:'English',tabs:['הכול','אחד אחד','לחיצה','הקלטה'],
-hint:['לחצו על נגן ועקבו אחרי הסימון. לחיצה על טעם מדלגת אליו.','לחצו על נגן וראו כל טעם בזמן שהוא מושר.','לחצו על טעם כדי לשמוע אותו לבד.','אמרו את כל הטעמים שלוש פעמים ואז שלחו.'],
-snd:'קול',nam:'שמות',on:'פועל',off:'כבוי',play:'נגן',pause:'השהה',view:'תצוגה',views:['כולם יחד','אחד אחד'],pace:'קצב',paces:['איטי','כמו בשיר','הקצב שלי'],take:'פעם',empty:'עוד לא',listen:'השמע',stopl:'עצור',again:'שוב',start:'הקלט',stop:'עצור',nextT:'הבא',done:'סיום',
+hint:['לחצו על נגן ועקבו אחרי הסימון. לחיצה על טעם מדלגת אליו.','לחצו על נגן וראו כל טעם בזמן שהוא מושר.','לחצו על טעם כדי לשמוע אותו לבד.','אמרו את כל הטעמים ולחצו על סיום. שלוש פעמים, ואז שולחים.'],
+snd:'קול',nam:'שמות',on:'פועל',off:'כבוי',play:'נגן',pause:'השהה',view:'תצוגה',views:['כולם יחד','אחד אחד'],pace:'קצב',paces:['איטי','כמו בשיר','הקצב שלי'],take:'פעם',empty:'עוד לא',listen:'השמע',stopl:'עצור',again:'שוב',start:'הקלט',recNow:'מקליט',saving:'שומר…',asking:'מחכה למיקרופון…',ready:'להתכונן…',cancel:'ביטול',silent:'אין קול! שוב',short:'ההקלטה קצרה מדי. נסו שוב ולחצו על סיום בסוף.',nextT:'הבא',done:'סיום',
 who:'השם שלך',send:'שליחת ההקלטות',sending:'שולח…',sent:'נשלח! כל הכבוד.',fail:'השליחה לא הצליחה. בדקו את האינטרנט ונסו שוב. ההקלטות עדיין כאן.',failShare:'השליחה לא הצליחה. לחצו שוב כדי לשלוח דרך הדואר.',needName:'כתבו קודם את השם.',shared:'בחרו בדואר ושלחו משם.',noshare:'השליחה עדיין לא מוגדרת במכשיר הזה.',
 mic:'אין גישה למיקרופון. אשרו אותו לאתר בהגדרות הדפדפן ונסו שוב.',micOther:'המיקרופון לא התחיל. סגרו אפליקציות אחרות שמשתמשות בו, טענו מחדש ונסו שוב.',load:'השמע לא נטען. בדקו את האינטרנט וטענו מחדש.',along:'הקול פועל, ולכן השמע מתנגן בזמן ההקלטה. השתמשו באוזניות או כבו את הקול.',prev:'הקודם',next:'הבא',seek:'מיקום'}};
 const store={get(k,d){try{return localStorage.getItem('teamim-'+k)??d}catch{return d}},set(k,v){try{localStorage.setItem('teamim-'+k,v)}catch{}}};
 let lang=store.get('lang',/^he/.test(navigator.language)?'he':'en'),mode=0,sound=true,recSound=false,names=store.get('names','1')=='1',cur=-1,view=0,pace=0;
 let ctx,buf=[],src=null,playing=false,t0=0,pos=0,clip=-1,raf=0;
-let takes=[null,null,null],mr=null,stream=null,recording=false,busy=false,run=0,lst=null,lstI=-1;
+let takes=[null,null,null],phase='idle',job=null,stream=null,lock=null,lastTap=0,run=0,lst=null,lstI=-1;
 const T=()=>L[lang],starts=D.map(d=>d[1]),gs=G.map(g=>g[0]);
 const ICON={play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
 // Symbols: the letter's outline, and [left edge, width, letter positions, mark outline] for each taam.
@@ -106,13 +107,15 @@ const snd=()=>mode==3?recSound:sound;
 
 function mark(i,scroll){if(i===cur&&!scroll)return;cur=i;tiles.forEach((t,k)=>t.classList.toggle('on',k==i));
   const k=Math.max(i,0);$('one').innerHTML=`<div class="t">${face(k)}</div><p id="count">${k+1} / ${N}</p>`;
-  if(i>=0&&!isOne()&&mode!=2){const r=tiles[i].getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-180)tiles[i].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+  if(i>=0&&!isOne()&&mode!=2){const r=tiles[i].getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-180)tiles[i].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
 const at=(list,t)=>{let i=-1;while(i+1<N&&list[i+1]<=t+.02)i++;return i};
 
 // iPhone and iPad: 'playback' plays even on silent, but Safari refuses the microphone while it is set.
 function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}}
-async function audio(){ctx??=new (window.AudioContext||webkitAudioContext)();session(recording||busy?'play-and-record':'playback');
-  if(ctx.state!='running')await ctx.resume();
+// Starts the sound engine. Safari can leave it stuck after a call or after recording, so a stuck one is replaced.
+async function wake(){for(let k=0;k<3;k++){ctx??=new (window.AudioContext||webkitAudioContext)();if(ctx.state=='running')return;
+  await Promise.race([ctx.resume().catch(()=>{}),wait(1200)]);if(ctx.state=='running')return;try{ctx.close()}catch{}ctx=null}throw new Error('sound')}
+async function audio(){session(live()?'play-and-record':'playback');await wake();
   for(const[i,f]of['full.mp3','gaps.mp3'].entries())if(!buf[i]){const r=await fetch(f);if(!r.ok)throw 0;const a=await r.arrayBuffer();buf[i]=await new Promise((y,n)=>ctx.decodeAudioData(a,y,n))}}
 function cut(){cancelAnimationFrame(raf);if(src){src.onended=null;try{src.stop()}catch{}src=null}}
 function fire(b,from,dur){src=ctx.createBufferSource();const g=ctx.createGain();src.buffer=buf[b];src.connect(g).connect(ctx.destination);dur?src.start(0,from,dur):src.start(0,from)}
@@ -127,31 +130,52 @@ function jump(i){const p=playing;if(p){run++;cut();playing=false}pos=i<=0?0:star
 async function tap(i){$('err').textContent='';const me=++run;mark(i);if(!sound)return;try{await audio()}catch{$('err').textContent=T().load;return}
   if(me!=run)return;stopAll();const a=Math.max(0,G[i][0]-.03),d=G[i][1]-a+.12;fire(1,a,d);src.onended=()=>{if(me==run)mark(-1)}}
 
-/* recording */
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* recording: idle -> arming (asking for the microphone) -> count (3-2-1) -> rec -> saving -> idle */
+const MAX=180;
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+function live(){return phase!='idle'}
 const nextTake=()=>takes.findIndex(t=>!t);
-let slot=0;
-async function record(){if(busy||recording)return;$('err').textContent='';stopAll();slot=nextTake();if(slot<0)return;busy=true;const me=++run;ui();
-  try{if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('unsupported');session('play-and-record');
-    try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
-    catch(e){if(e.name=='NotAllowedError')throw e;session('auto');stream=await navigator.mediaDevices.getUserMedia({audio:true})}
-  }catch(e){busy=false;session('auto');$('err').textContent=e.name=='NotAllowedError'?T().mic:`${T().micOther} (${e.name=='Error'?e.message:e.name})`;scrollTo(0,0);ui();return}
-  try{if(recSound)await audio()}catch{free();busy=false;$('err').textContent=T().load;ui();return}
-  mark(0);scrollTo(0,0);$('cd').hidden=false;for(const n of[3,2,1]){$('cd').textContent=n;await wait(700);if(me!=run)break}$('cd').hidden=true;
-  if(me!=run){free();busy=false;mark(-1);ui();return}
-  const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>MediaRecorder.isTypeSupported(m));
-  mr=new MediaRecorder(stream,{...(type&&{mimeType:type}),audioBitsPerSecond:96000});const parts=[];let keep=true;
-  mr.ondataavailable=e=>e.data.size&&parts.push(e.data);
-  mr.onstop=()=>{free();cut();recording=false;if(mr.keep){const b=new Blob(parts,{type:(mr.mimeType||type||'audio/mp4').split(';')[0]});takes[slot]={blob:b,url:URL.createObjectURL(b)}}mark(-1);ui();scrollTo(0,0)};
-  mr.start(1000);busy=false;recording=true;const s0=performance.now();const b=pace==0?1:0,off=b?.2:.4;
-  if(pace<2){const list=b?gs:starts,end=b?G[N-1][1]:FULL_END;if(recSound)fire(b,off);
-    const step=()=>{if(!recording)return;const t=off+(performance.now()-s0)/1000;mark(Math.max(0,at(list,t)));if(t>end+1)return finish(true);raf=requestAnimationFrame(step)};step()}
-  else mark(0);
-  ui()}
-function free(){stream?.getTracks().forEach(t=>t.stop());stream=null;session('auto')}
-function finish(keep){cancelAnimationFrame(raf);if(mr&&mr.state!='inactive'){mr.keep=keep;mr.stop()}}
-function advance(){if(cur>=N-1)finish(true);else mark(cur+1)}
-function listen(i){if(lstI==i){stopAll();ui();return}stopAll();lst=new Audio(takes[i].url);lstI=i;lst.onended=()=>{lst=null;lstI=-1;ui()};lst.play().catch(()=>{});ui()}
+const micOK=()=>stream&&stream.getAudioTracks().some(t=>t.readyState=='live'&&!t.muted);
+function freeMic(){stream?.getTracks().forEach(t=>{t.onended=null;t.stop()});stream=null;session('auto')}
+// The microphone stays open between takes, so the browser does not ask again for each one.
+async function getMic(){if(micOK())return;freeMic();if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('unsupported');session('play-and-record');let s;
+  try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
+  catch(e){if(e.name=='NotAllowedError')throw e;session('auto');s=await navigator.mediaDevices.getUserMedia({audio:true})}
+  stream=s;s.getAudioTracks().forEach(t=>t.onended=()=>finish(true))}
+const fail=(me,msg)=>{if(me!=run)return;phase='idle';freeMic();mark(-1);$('err').textContent=msg;ui();scrollTo(0,0)};
+async function record(){if(live())return;$('err').textContent='';stopAll();if(nextTake()<0)return;const me=++run,along=recSound;phase='arming';ui();
+  if(along)wake().catch(()=>{}); // must start inside the tap
+  try{await getMic()}catch(e){return fail(me,e.name=='NotAllowedError'?T().mic:`${T().micOther} (${e.name=='Error'?e.message:e.name})`)}
+  if(me!=run){if(!live())freeMic();return}
+  if(along)try{await audio()}catch{return fail(me,T().load)}
+  if(me!=run)return;
+  phase='count';mark(0,1);ui();scrollTo(0,0);$('cd').hidden=false;
+  for(const n of[3,2,1]){$('cd').textContent=n;await wait(800);if(me!=run)return}
+  $('cd').hidden=true;begin(me,along)}
+function begin(me,along){const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>MediaRecorder.isTypeSupported(m));let rec;
+  try{try{rec=new MediaRecorder(stream,{...(type&&{mimeType:type}),audioBitsPerSecond:96000})}catch{rec=new MediaRecorder(stream)}
+    const j=job={rec,parts:[],keep:false,slot:nextTake(),t0:performance.now(),secs:0,over:false};
+    rec.ondataavailable=e=>{if(e.data?.size)j.parts.push(e.data)};rec.onerror=()=>finish(true);rec.onstop=()=>done(j);rec.start()}
+  catch(e){return fail(me,`${T().micOther} (${e.name})`)}
+  phase='rec';navigator.wakeLock?.request('screen').then(l=>phase=='rec'?lock=l:l.release()).catch(()=>{});
+  const j=job,slow=pace==0,list=slow?gs:starts,off=slow?.2:.4,timed=pace<2;if(along&&timed)fire(slow?1:0,off);
+  ui();clearInterval(j.clock);
+  const step=()=>{if(job!=j||phase!='rec')return;const s=(performance.now()-j.t0)/1000;$('time').textContent=clock(s);if(timed)mark(Math.max(0,at(list,off+s)));if(s>=MAX)finish(true)};
+  step();j.clock=setInterval(step,50)}
+const clock=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function finish(keep){if(phase!='rec')return;const j=job;j.keep=keep;j.secs=(performance.now()-j.t0)/1000;phase='saving';clearInterval(j.clock);cut();ui();
+  try{j.rec.state=='inactive'?done(j):j.rec.stop()}catch{done(j)}setTimeout(()=>done(j),4000)} // never stay stuck on saving
+function done(j){if(j.over)return;if(job==j&&phase=='rec'){j.keep=true;j.secs=(performance.now()-j.t0)/1000;clearInterval(j.clock);cut()} // the system stopped it
+  j.over=true;lock?.release().catch(()=>{});lock=null;phase='idle';job=null;mark(-1);
+  if(j.keep){const b=new Blob(j.parts,{type:(j.rec.mimeType||'audio/mp4').split(';')[0]});
+    if(b.size<500||j.secs<2)$('err').textContent=T().short;else{const k=takes[j.slot]={blob:b,url:URL.createObjectURL(b),secs:j.secs};hush(k)}}
+  if(nextTake()<0||!micOK())freeMic();ui();scrollTo(0,0)}
+function cancel(){run++;$('cd').hidden=true;if(phase=='rec')return finish(false);if(phase=='saving')return;phase='idle';if(stream&&!micOK())freeMic();mark(-1);ui()}
+// Warns when a take came out silent.
+async function hush(k){try{const a=await new OfflineAudioContext(1,1,44100).decodeAudioData(await k.blob.arrayBuffer());let m=0;const x=a.getChannelData(0);for(let i=0;i<x.length;i+=7)m=Math.max(m,Math.abs(x[i]));k.silent=m<.004;if(k.silent&&!live())ui()}catch{}}
+// "My own" pace. A fast double tap on the last one must not end the take.
+function advance(){const n=performance.now();if(n-lastTap<250)return;if(cur>=N-1){if(n-lastTap>700)finish(true);return}lastTap=n;mark(cur+1);ui()}
+function listen(i){if(lstI==i){stopAll();ui();return}stopAll();freeMic();lst=new Audio(takes[i].url);lstI=i;lst.onended=()=>{lst=null;lstI=-1;ui()};lst.onerror=lst.onended;lst.play().catch(()=>{lst=null;lstI=-1;ui()});ui()}
 
 /* phones that cannot record mp4 get a wav, which every mail app can play */
 async function portable(b){if(/mp4/.test(b.type))return{blob:b,ext:'m4a'};
@@ -169,31 +193,34 @@ async function send(){const who=$('who').value.trim(),say=(k,bad)=>{$('note').te
 
 const segs=(id,list,v)=>`<div class="seg" data-g="${id}">${list.map((x,i)=>`<button data-v="${i}" aria-pressed="${i==v}">${x}</button>`).join('')}</div>`;
 let had='';
-function ui(){const t=T(),live=recording||busy;document.documentElement.lang=lang;document.documentElement.dir=lang=='he'?'rtl':'ltr';document.title=t.ttl;
-  $('ttl').textContent=t.ttl;$('lang').textContent=t.other;$('lang').hidden=live;$('tabs').hidden=live;
+function ui(){const t=T(),on=live(),own=phase=='rec'&&pace==2;document.documentElement.lang=lang;document.documentElement.dir=lang=='he'?'rtl':'ltr';document.title=t.ttl;
+  $('ttl').textContent=t.ttl;$('lang').textContent=t.other;$('lang').hidden=on;$('tabs').hidden=on;$('live').hidden=!on;$('liveT').textContent=phase=='rec'?`${t.recNow} ${job.slot+1}/3`:phase=='saving'?t.saving:phase=='arming'?t.asking:t.ready;$('time').hidden=phase!='rec';$('live').classList.toggle('hot',phase=='rec');
   $('tabs').innerHTML=t.tabs.map((x,i)=>`<button data-m="${i}" aria-pressed="${i==mode}">${x}</button>`).join('');
-  $('hint').textContent=mode==3&&recSound?t.along:t.hint[mode];$('hint').hidden=live;
+  $('hint').textContent=mode==3&&recSound?t.along:t.hint[mode];$('hint').hidden=on;
   document.body.classList.toggle('nonames',!names);$('grid').hidden=isOne();$('one').hidden=!isOne();
-  $('snd').innerHTML=`${t.snd}<b>${snd()?t.on:t.off}</b>`;pressed($('snd'),snd());$('snd').disabled=live;$('nam').innerHTML=`${t.nam}<b>${names?t.on:t.off}</b>`;pressed($('nam'),names);
+  $('snd').innerHTML=`${t.snd}<b>${snd()?t.on:t.off}</b>`;pressed($('snd'),snd());$('snd').hidden=on;$('cancel').hidden=!on;$('cancel').textContent=t.cancel;$('cancel').disabled=phase=='saving';$('nam').innerHTML=`${t.nam}<b>${names?t.on:t.off}</b>`;pressed($('nam'),names);
   $('prev').ariaLabel=t.prev;$('next').ariaLabel=t.next;$('seek').ariaLabel=t.seek;
-  $('seek').hidden=mode>1;$('prev').hidden=$('next').hidden=mode!=1;const p=$('play');p.className='';p.hidden=mode==2;
+  $('seek').hidden=mode>1;$('next').hidden=mode!=1;$('prev').hidden=mode!=1&&!own;$('prev').disabled=own&&cur<1;const p=$('play');p.className='';p.hidden=mode==2;p.disabled=false;
   if(mode<2){p.innerHTML=playing?ICON.pause:ICON.play;p.ariaLabel=playing?t.pause:t.play}
-  $('rec').hidden=mode!=3||live;
+  $('rec').hidden=mode!=3||on;
   if(mode==3){const full=nextTake()<0;p.hidden=full;p.ariaLabel=null;p.removeAttribute('aria-label');
-    if(recording&&pace==2){p.textContent=cur>=N-1?t.done:t.nextT}else{p.textContent=live?t.stop:`${t.start} ${nextTake()+1}/3`;p.className='red'}
+    if(own&&cur<N-1)p.textContent=t.nextT;else if(phase=='rec')p.textContent=t.done;else{p.textContent=on?'…':`${t.start} ${nextTake()+1}/3`;p.disabled=on;p.className='red'}
     $('opts').hidden=full;$('opts').innerHTML=`<label>${t.view}${segs('view',t.views,view)}</label><label>${t.pace}${segs('pace',t.paces,pace)}</label>`;
-    $('takes').innerHTML=takes.map((k,i)=>`<div class="${i==nextTake()?'now':''}">${t.take} ${i+1}${k?`<br><button data-l="${i}">${lstI==i?t.stopl:t.listen}</button><button data-r="${i}">${t.again}</button>`:`<small>${t.empty}</small>`}</div>`).join('');
+    $('takes').innerHTML=takes.map((k,i)=>`<div class="${i==nextTake()?'now':''}">${t.take} ${i+1}${k?`<small class="${k.silent?'bad':''}">${k.silent?t.silent:clock(k.secs)}</small><button data-l="${i}">${lstI==i?t.stopl:t.listen}</button><button data-r="${i}">${t.again}</button>`:`<small>${t.empty}</small>`}</div>`).join('');
     $('send').hidden=!full;$('whoL').textContent=t.who;$('go').textContent=t.send}
   const key=takes.map(k=>k?.url).join();if(key!=had){had=key;$('note').textContent='';$('go').hidden=false;viaShare=false;files=null;if(nextTake()<0)pack().catch(()=>{})}}
 
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;run++;stopAll();mode=+b.dataset.m;pos=0;$('seek').value=0;$('err').textContent='';mark(-1,1);ui()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;run++;stopAll();freeMic();mode=+b.dataset.m;pos=0;$('seek').value=0;$('err').textContent='';mark(-1,1);ui()};
 $('lang').onclick=()=>{lang=lang=='en'?'he':'en';store.set('lang',lang);ui()};
 $('snd').onclick=()=>{if(mode==3){recSound=!recSound;return ui()}const p=playing;if(p)pause();else{run++;stopAll();if(mode==2)mark(-1)}sound=!sound;ui();if(p)play()};
 $('nam').onclick=()=>{names=!names;store.set('names',names?1:0);ui()};
-$('play').onclick=()=>{if(mode==3){if(recording){if(pace==2){advance();ui()}else finish(false)}else if(busy)run++;else record()}else playing?pause():play()};
-$('prev').onclick=()=>jump(Math.max(0,cur-1));$('next').onclick=()=>jump(Math.min(N-1,Math.max(0,cur)+1));
+$('play').onclick=()=>{if(mode==3){if(phase=='rec')pace==2?advance():finish(true);else record()}else playing?pause():play()};
+$('prev').onclick=()=>{if(mode==3){mark(Math.max(0,cur-1));ui()}else jump(Math.max(0,cur-1))};$('cancel').onclick=cancel;$('next').onclick=()=>jump(Math.min(N-1,Math.max(0,cur)+1));
 $('seek').max=FULL_END;$('seek').oninput=()=>{if(playing){run++;cut();playing=false;ui()}pos=+$('seek').value;mark(at(starts,pos))};
-$('grid').onclick=e=>{const b=e.target.closest('.t');if(!b)return;const i=+b.dataset.i;if(mode==2)tap(i);else if(mode==0){jump(i);if(!playing)play()}else if(recording&&pace==2){advance();ui()}};
+$('grid').onclick=e=>{const b=e.target.closest('.t');if(!b)return;const i=+b.dataset.i;if(mode==2)tap(i);else if(mode==0){jump(i);if(!playing)play()}else if(phase=='rec'&&pace==2){mark(i);ui()}};
+$('one').onclick=()=>{if(phase=='rec'&&pace==2&&cur<N-1)advance()};
+// Leaving the page turns the microphone off on phones: keep what was recorded so far.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;if(phase=='rec')finish(true);else if(phase=='count')cancel();if(phase=='idle')freeMic()});
 $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.parentNode.dataset.g;g=='view'?view=+b.dataset.v:pace=+b.dataset.v;ui()};
 $('takes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l)listen(+b.dataset.l);else{stopAll();URL.revokeObjectURL(takes[b.dataset.r].url);takes[b.dataset.r]=null;ui()}};
 $('go').onclick=send;
