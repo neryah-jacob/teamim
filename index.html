@@ -83,12 +83,12 @@ const L={en:{ttl:'Learn the teamim',other:'עברית',tabs:['Play all','One by 
 hint:['Press play and follow the highlight. Tap a taam to jump to it.','Press play to see each taam as it is sung.','Tap any taam to hear it on its own.','Recite all the teamim three times, then send it.'],
 snd:'Sound',nam:'Names',on:'On',off:'Off',play:'Play',pause:'Pause',view:'Show',views:['All together','One at a time'],pace:'Pace',paces:['Slow','As sung','My own'],take:'Take',empty:'Not yet',listen:'Play',stopl:'Stop',again:'Redo',start:'Record',stop:'Stop',nextT:'Next',done:'Finish',
 who:'Your name',send:'Send my recordings',sending:'Sending…',sent:'Sent! Well done.',fail:'It did not send. Check the internet and try again. Your recordings are still here.',failShare:'It did not send. Press the button again to send it with Mail instead.',needName:'Please write your name first.',shared:'Pick Mail and send it from there.',noshare:'Sending is not set up on this device yet.',
-mic:'The microphone is not available. Allow it for this site in your browser settings, then try again.',load:'The audio did not load. Check the internet and reload the page.',along:'Sound is on, so the audio plays along while you record. Use headphones, or turn Sound off.',prev:'Previous',next:'Next',seek:'Position'},
+mic:'The microphone is not available. Allow it for this site in your browser settings, then try again.',micOther:'The microphone did not start. Close other apps that use it, reload the page and try again.',load:'The audio did not load. Check the internet and reload the page.',along:'Sound is on, so the audio plays along while you record. Use headphones, or turn Sound off.',prev:'Previous',next:'Next',seek:'Position'},
 he:{ttl:'לומדים טעמים',other:'English',tabs:['הכול','אחד אחד','לחיצה','הקלטה'],
 hint:['לחצו על נגן ועקבו אחרי הסימון. לחיצה על טעם מדלגת אליו.','לחצו על נגן וראו כל טעם בזמן שהוא מושר.','לחצו על טעם כדי לשמוע אותו לבד.','אמרו את כל הטעמים שלוש פעמים ואז שלחו.'],
 snd:'קול',nam:'שמות',on:'פועל',off:'כבוי',play:'נגן',pause:'השהה',view:'תצוגה',views:['כולם יחד','אחד אחד'],pace:'קצב',paces:['איטי','כמו בשיר','הקצב שלי'],take:'פעם',empty:'עוד לא',listen:'השמע',stopl:'עצור',again:'שוב',start:'הקלט',stop:'עצור',nextT:'הבא',done:'סיום',
 who:'השם שלך',send:'שליחת ההקלטות',sending:'שולח…',sent:'נשלח! כל הכבוד.',fail:'השליחה לא הצליחה. בדקו את האינטרנט ונסו שוב. ההקלטות עדיין כאן.',failShare:'השליחה לא הצליחה. לחצו שוב כדי לשלוח דרך הדואר.',needName:'כתבו קודם את השם.',shared:'בחרו בדואר ושלחו משם.',noshare:'השליחה עדיין לא מוגדרת במכשיר הזה.',
-mic:'אין גישה למיקרופון. אשרו אותו לאתר בהגדרות הדפדפן ונסו שוב.',load:'השמע לא נטען. בדקו את האינטרנט וטענו מחדש.',along:'הקול פועל, ולכן השמע מתנגן בזמן ההקלטה. השתמשו באוזניות או כבו את הקול.',prev:'הקודם',next:'הבא',seek:'מיקום'}};
+mic:'אין גישה למיקרופון. אשרו אותו לאתר בהגדרות הדפדפן ונסו שוב.',micOther:'המיקרופון לא התחיל. סגרו אפליקציות אחרות שמשתמשות בו, טענו מחדש ונסו שוב.',load:'השמע לא נטען. בדקו את האינטרנט וטענו מחדש.',along:'הקול פועל, ולכן השמע מתנגן בזמן ההקלטה. השתמשו באוזניות או כבו את הקול.',prev:'הקודם',next:'הבא',seek:'מיקום'}};
 const store={get(k,d){try{return localStorage.getItem('teamim-'+k)??d}catch{return d}},set(k,v){try{localStorage.setItem('teamim-'+k,v)}catch{}}};
 let lang=store.get('lang',/^he/.test(navigator.language)?'he':'en'),mode=0,sound=true,recSound=false,names=store.get('names','1')=='1',cur=-1,view=0,pace=0;
 let ctx,buf=[],src=null,playing=false,t0=0,pos=0,clip=-1,raf=0;
@@ -109,7 +109,9 @@ function mark(i,scroll){if(i===cur&&!scroll)return;cur=i;tiles.forEach((t,k)=>t.
   if(i>=0&&!isOne()&&mode!=2){const r=tiles[i].getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-180)tiles[i].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
 const at=(list,t)=>{let i=-1;while(i+1<N&&list[i+1]<=t+.02)i++;return i};
 
-async function audio(){ctx??=new (window.AudioContext||webkitAudioContext)();try{if(navigator.audioSession)navigator.audioSession.type=recording||busy?'play-and-record':'playback'}catch{}
+// iPhone and iPad: 'playback' plays even on silent, but Safari refuses the microphone while it is set.
+function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}}
+async function audio(){ctx??=new (window.AudioContext||webkitAudioContext)();session(recording||busy?'play-and-record':'playback');
   if(ctx.state!='running')await ctx.resume();
   for(const[i,f]of['full.mp3','gaps.mp3'].entries())if(!buf[i]){const r=await fetch(f);if(!r.ok)throw 0;const a=await r.arrayBuffer();buf[i]=await new Promise((y,n)=>ctx.decodeAudioData(a,y,n))}}
 function cut(){cancelAnimationFrame(raf);if(src){src.onended=null;try{src.stop()}catch{}src=null}}
@@ -130,7 +132,10 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const nextTake=()=>takes.findIndex(t=>!t);
 let slot=0;
 async function record(){if(busy||recording)return;$('err').textContent='';stopAll();slot=nextTake();if(slot<0)return;busy=true;const me=++run;ui();
-  try{if(!navigator.mediaDevices||!window.MediaRecorder)throw 0;stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}catch{busy=false;$('err').textContent=T().mic;ui();return}
+  try{if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('unsupported');session('play-and-record');
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
+    catch(e){if(e.name=='NotAllowedError')throw e;session('auto');stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  }catch(e){busy=false;session('auto');$('err').textContent=e.name=='NotAllowedError'?T().mic:`${T().micOther} (${e.name=='Error'?e.message:e.name})`;scrollTo(0,0);ui();return}
   try{if(recSound)await audio()}catch{free();busy=false;$('err').textContent=T().load;ui();return}
   mark(0);scrollTo(0,0);$('cd').hidden=false;for(const n of[3,2,1]){$('cd').textContent=n;await wait(700);if(me!=run)break}$('cd').hidden=true;
   if(me!=run){free();busy=false;mark(-1);ui();return}
@@ -143,7 +148,7 @@ async function record(){if(busy||recording)return;$('err').textContent='';stopAl
     const step=()=>{if(!recording)return;const t=off+(performance.now()-s0)/1000;mark(Math.max(0,at(list,t)));if(t>end+1)return finish(true);raf=requestAnimationFrame(step)};step()}
   else mark(0);
   ui()}
-function free(){stream?.getTracks().forEach(t=>t.stop());stream=null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}}
+function free(){stream?.getTracks().forEach(t=>t.stop());stream=null;session('auto')}
 function finish(keep){cancelAnimationFrame(raf);if(mr&&mr.state!='inactive'){mr.keep=keep;mr.stop()}}
 function advance(){if(cur>=N-1)finish(true);else mark(cur+1)}
 function listen(i){if(lstI==i){stopAll();ui();return}stopAll();lst=new Audio(takes[i].url);lstI=i;lst.onended=()=>{lst=null;lstI=-1;ui()};lst.play().catch(()=>{});ui()}
