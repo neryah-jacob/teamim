@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Learn the teamim</title>
-<meta name="claude:search" content="A practice page for learning the Torah cantillation marks by ear. Listen to a recording with each mark highlighted, see one mark at a time, tap a mark to hear it, or record yourself three times. Clean light and dark app style.">
+<meta name="claude:search" content="A practice page for learning the Torah cantillation marks by ear. Listen to a recording with each mark highlighted, see one mark at a time, or tap a mark to hear it. Clean light and dark app style.">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Teamim"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -71,6 +71,8 @@ svg{width:24px;height:24px;fill:currentColor;display:block}
 <div class="row"><button class="tg" id="snd"></button><button class="tg" id="cancel" hidden></button><div class="mid"><button id="prev"><svg viewBox="0 0 24 24"><path d="M16 5v14L6 12z"/></svg></button><button id="play"></button><button id="next"><svg viewBox="0 0 24 24"><path d="M8 5v14l10-7z"/></svg></button></div><button class="tg" id="nam"></button></div></div></footer>
 <script>
 {
+// Record mode is hidden, not removed. Set to true to bring back its tab.
+const SHOW_RECORD=false;
 // The function that emails the recordings, and its public key (safe to show).
 const SEND_URL='https://wftmtsggfkybakruncxb.supabase.co/functions/v1/teamim-send',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmdG10c2dnZmt5YmFrcnVuY3hiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjQwODMsImV4cCI6MjExMjg0MDA4M30.Zy5tkDy1R0mgm__CMJUi0a99UbXkY_EsNZow8UTrivA';
 // [name, start in full.mp3]; G holds each start and end in gaps.mp3
@@ -201,7 +203,7 @@ let had='';
 function ui(){const t=T(),on=live(),own=phase=='rec'&&pace==2;document.documentElement.lang=lang;document.documentElement.dir=lang=='he'?'rtl':'ltr';document.title=t.ttl;
   $('ttl').textContent=t.ttl;$('lang').textContent=t.other;$('lang').hidden=on;$('tabs').hidden=on;$('live').hidden=!on;$('liveT').textContent=phase=='rec'?`${t.recNow} ${job.slot+1}/3`:phase=='saving'?t.saving:phase=='arming'?t.asking:t.ready;$('time').hidden=phase!='rec';$('live').classList.toggle('hot',phase=='rec');
   $('kits').hidden=on;$('kits').innerHTML=t.kits.map((x,i)=>`<button data-k="${i}" aria-pressed="${i==kit}">${x}</button>`).join('');
-  $('tabs').innerHTML=t.tabs.map((x,i)=>`<button data-m="${i}" aria-pressed="${i==mode}">${x}</button>`).join('');
+  $('tabs').innerHTML=t.tabs.slice(0,SHOW_RECORD?4:3).map((x,i)=>`<button data-m="${i}" aria-pressed="${i==mode}">${x}</button>`).join('');
   $('hint').textContent=mode==3&&recSound?t.along:t.hint[mode];$('hint').hidden=on;
   document.body.classList.toggle('nonames',!names);$('grid').hidden=isOne();$('one').hidden=!isOne();
   $('snd').innerHTML=`${t.snd}<b>${snd()?t.on:t.off}</b>`;pressed($('snd'),snd());$('snd').hidden=on;$('cancel').hidden=!on;$('cancel').textContent=t.cancel;$('cancel').disabled=phase=='saving';$('nam').innerHTML=`${t.nam}<b>${names?t.on:t.off}</b>`;pressed($('nam'),names);
