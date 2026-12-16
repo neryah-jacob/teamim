@@ -125,7 +125,9 @@ async function wake(){for(let k=0;k<3;k++){ctx??=new (window.AudioContext||webki
 async function audio(){session(live()?'play-and-record':'playback');await wake();
   const to=buf;for(const[i,f]of[KITS[kit].full,KITS[kit].gaps].entries())if(!to[i]){const r=await fetch(f);if(!r.ok)throw 0;const a=await r.arrayBuffer();to[i]=await new Promise((y,n)=>ctx.decodeAudioData(a,y,n))}}
 function cut(){cancelAnimationFrame(raf);if(src){src.onended=null;try{src.stop()}catch{}src=null}}
-function fire(b,from,dur){src=ctx.createBufferSource();const g=ctx.createGain();src.buffer=buf[b];src.connect(g).connect(ctx.destination);dur?src.start(0,from,dur):src.start(0,from)}
+// Playback volume for both recordings: 1 is the full volume of the files.
+const VOLUME=.63;
+function fire(b,from,dur){src=ctx.createBufferSource();const g=ctx.createGain();g.gain.value=VOLUME;src.buffer=buf[b];src.connect(g).connect(ctx.destination);dur?src.start(0,from,dur):src.start(0,from)}
 function stopAll(){cut();playing=false;clip=-1;if(lst){lst.pause();lst=null;lstI=-1}}
 const now=()=>playing?pos+performance.now()/1000-t0:pos;
 async function play(){$('err').textContent='';const me=++run;try{if(sound)await audio()}catch{$('err').textContent=T().load;return}
